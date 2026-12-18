@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BuildScope — Blueprint to Budget</title>
+<style>
+:root{--ink:#17202b;--muted:#5b6b7d;--line:#d9e1ea;--bg:#eef2f6;--card:#fff;--navy:#17324f;--navy2:#224a6e;--amber:#d98a1f;--amber2:#fff3df;--green:#1d7a4f;--red:#b42318;--radius:14px;--shadow:0 2px 10px rgba(23,50,79,.08)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+header.top{background:var(--navy);color:#fff;padding:14px 18px;position:sticky;top:0;z-index:40;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+.top-in{max-width:1440px;margin:0 auto;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.logo{width:42px;height:42px;border-radius:10px;background:var(--amber);display:grid;place-items:center;font-weight:900;font-size:20px;color:#231600;flex:0 0 auto}
+.brand h1{font-size:22px;margin:0;letter-spacing:.2px}
+.brand p{margin:0;color:#c7d6e6;font-size:13px}
+.top-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:8px 13px;font-weight:650;font-size:14px}
+.btn:hover{border-color:#aebdd0;background:#f6f9fc}
+.btn.primary{background:var(--amber);border-color:var(--amber);color:#231600}
+.btn.primary:hover{background:#e69a32}
+.btn.navy{background:var(--navy2);border-color:var(--navy2);color:#fff}
+.btn.ghost{background:transparent;border-color:#4a6b8c;color:#e7f0f8}
+.btn.ghost:hover{background:#224a6e}
+.btn.small{padding:5px 10px;font-size:13px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:2px 8px;vertical-align:middle}
+.badge.pro{background:var(--amber);color:#231600}
+.badge.free{background:#e2f2e9;color:var(--green)}
+.badge.demo{background:#3d5a78;color:#dcebf7}
+main{max-width:1440px;margin:0 auto;padding:16px}
+.summary{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:13px 15px;box-shadow:var(--shadow)}
+.stat .k{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:750}
+.stat .v{font-size:24px;font-weight:850;margin-top:2px;color:var(--navy)}
+.stat .s{font-size:12.5px;color:var(--muted)}
+.stat.hero{background:var(--navy);border-color:var(--navy)}
+.stat.hero .k,.stat.hero .s{color:#bcd0e3}.stat.hero .v{color:#fff;font-size:29px}
+nav.pills{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+nav.pills button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-weight:650;font-size:13.5px}
+nav.pills button:hover{border-color:var(--amber)}
+.grid{display:grid;grid-template-columns:400px 1fr;gap:14px;align-items:start}
+.col{display:grid;gap:14px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+.card h2{margin:0 0 4px;font-size:17px;color:var(--navy)}
+.card h3{margin:16px 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.card .sub{color:var(--muted);font-size:13.5px;margin:0 0 12px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{display:grid;gap:4px}
+.field.full{grid-column:1/-1}
+.field label{font-size:12.5px;font-weight:700;color:#3c4c5e}
+.field .hint{font-size:11.5px;color:var(--muted);font-weight:400}
+.field input,.field select{width:100%;padding:9px 10px;border:1px solid #bfcddd;border-radius:9px;background:#fff;color:var(--ink)}
+.field input:focus,.field select:focus{outline:2px solid #f0bd72;border-color:var(--amber)}
+.samples{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sample{border:1.5px solid var(--line);border-radius:12px;padding:12px;text-align:left;background:#fbfcfe}
+.sample:hover{border-color:var(--amber)}
+.sample b{display:block;color:var(--navy);font-size:15px}
+.sample span{font-size:12.5px;color:var(--muted)}
+.note{background:var(--amber2);border:1px solid #f0d3a1;border-radius:10px;padding:10px 12px;font-size:13px}
+.note.blue{background:#eaf2fa;border-color:#c3d8ee}
+.note.red{background:#fdecea;border-color:#f3c2bd}
+canvas.view{width:100%;display:block;border:1px solid var(--line);border-radius:12px;background:#dfe9f2;touch-action:none}
+#view3d{height:430px}
+#blueprintCanvas{height:430px;background:#f7fafc;cursor:grab}
+.toolbar{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.toolbar .spacer{flex:1}
+.seg{display:inline-flex;border:1px solid #bfcddd;border-radius:9px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:7px 12px;font-weight:650;font-size:13px}
+.seg button.on{background:var(--navy);color:#fff}
+.checks{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;font-weight:600}
+.checks label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.drop{border:2px dashed #a9bccd;border-radius:12px;padding:18px;text-align:center;color:var(--muted);background:#fbfcfe}
+.drop.over{border-color:var(--amber);background:var(--amber2);color:var(--ink)}
+.drop b{color:var(--navy)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:8px 8px;border-bottom:2px solid var(--line)}
+td{padding:8px;border-bottom:1px solid #e7edf3;vertical-align:top}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.section td{background:#eef4fa;font-weight:800;color:var(--navy);text-transform:uppercase;font-size:12px;letter-spacing:.05em}
+tr.total td{font-weight:850;font-size:15px;background:var(--amber2);border-top:2px solid var(--amber)}
+tr.subtotal td{font-weight:750;background:#f6f9fc}
+.detail{color:var(--muted);font-size:12px}
+.tablewrap{overflow-x:auto}
+.prices{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.price-field{display:grid;gap:3px}
+.price-field label{font-size:12px;font-weight:650;color:#3c4c5e}
+.price-field .in{display:flex;align-items:center;gap:5px}
+.price-field input{width:100%;padding:7px 8px;border:1px solid #bfcddd;border-radius:8px}
+.price-field .unit{font-size:11.5px;color:var(--muted);white-space:nowrap}
+details summary{cursor:pointer;font-weight:750;color:var(--navy);padding:4px 0}
+.checklist{display:grid;gap:8px}
+.check-item{display:flex;gap:10px;border:1px solid #e2eaf2;border-radius:10px;padding:10px 12px;background:#fbfcfe}
+.check-item input{margin-top:3px;width:17px;height:17px;flex:0 0 auto}
+.check-item b{display:block;font-size:14px}
+.check-item span{font-size:13px;color:var(--muted)}
+.check-item.done b{text-decoration:line-through;color:var(--muted)}
+.matrix td:first-child{font-weight:650}
+.locked{position:relative}
+.pro-btn{border:1.5px dashed #d9a44f;background:#fffaf0;border-radius:10px;padding:10px 12px;width:100%;text-align:left;font-weight:700;color:#7a5200}
+.pro-btn:hover{background:var(--amber2)}
+.pro-btn span{display:block;font-weight:400;font-size:12.5px;color:var(--muted)}
+.pro-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.modal-back{position:fixed;inset:0;background:rgba(15,28,42,.62);display:none;place-items:center;z-index:80;padding:18px}
+.modal-back.open{display:grid}
+.modal{background:#fff;border-radius:16px;max-width:460px;width:100%;padding:24px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.modal h2{margin:0 0 6px;color:var(--navy)}
+.modal .price{font-size:34px;font-weight:900;color:var(--navy)}
+.modal ul{margin:10px 0;padding-left:20px;color:#3c4c5e}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:var(--navy);color:#fff;padding:11px 18px;border-radius:999px;font-weight:650;z-index:90;transition:transform .25s;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:92vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.measure-list{margin:8px 0 0;padding-left:20px;font-size:13.5px}
+footer{max-width:1440px;margin:0 auto;padding:6px 16px 34px;color:var(--muted);font-size:12.5px}
+.print-only{display:none}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13.5px}
+.kv dt{font-weight:700;color:#3c4c5e}.kv dd{margin:0}
+@media(max-width:1020px){.grid{grid-template-columns:1fr}.summary{grid-template-columns:repeat(2,1fr)}.stat.hero{grid-column:1/-1}}
+@media(max-width:560px){.form,.prices,.samples,.pro-grid{grid-template-columns:1fr}.summary{grid-template-columns:1fr 1fr}#view3d,#blueprintCanvas{height:330px}.brand p{display:none}main{padding:10px}}
+@media print{
+ body{background:#fff}header.top,nav.pills,.no-print,footer,.toast,.modal-back{display:none!important}
+ main{padding:0;max-width:none}.grid{display:block}.col{display:block}
+ .card{box-shadow:none;border:0;padding:8px 0;page-break-inside:avoid}
+ .print-only{display:block}
+ .summary{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="top-in">
+  <div class="logo" aria-hidden="true">B</div>
+  <div class="brand"><h1>BuildScope</h1><p>Blueprint &rarr; takeoff &rarr; budget, for contractors and owner-builders</p></div>
+  <div class="top-actions">
+   <span class="badge demo">MVP demo</span>
+   <button class="btn ghost" id="btnCopyTop" type="button">Copy summary</button>
+   <button class="btn ghost" id="btnPrintTop" type="button">Print estimate</button>
+   <button class="btn primary" data-pro="BuildScope Pro" type="button">Go Pro</button>
+  </div>
+ </div>
+</header>
+
+<main>
+ <section class="summary" aria-label="Budget summary">
+  <div class="stat hero"><div class="k">Estimated total</div><div class="v" id="sumTotal">$0</div><div class="s" id="sumRange">Low–high range</div></div>
+  <div class="stat"><div class="k">Per sq ft</div><div class="v" id="sumPsf">$0</div><div class="s" id="sumArea">Floor area</div></div>
+  <div class="stat"><div class="k">Materials + allowances</div><div class="v" id="sumDirect">$0</div><div class="s">Before labor &amp; contingency</div></div>
+  <div class="stat"><div class="k">Labor</div><div class="v" id="sumLabor">$0</div><div class="s" id="sumLaborNote">By labor mode</div></div>
+  <div class="stat"><div class="k">Concrete</div><div class="v" id="sumConcrete">0 yd&sup3;</div><div class="s">Footings + walls + slab, with waste</div></div>
+ </section>
+
+ <nav class="pills no-print" aria-label="Sections">
+  <button type="button" data-goto="sec-project">1 · Project</button>
+  <button type="button" data-goto="sec-3d">2 · 3D preview</button>
+  <button type="button" data-goto="sec-blueprint">3 · Blueprint &amp; measure</button>
+  <button type="button" data-goto="sec-budget">4 · Takeoff &amp; budget</button>
+  <button type="button" data-goto="sec-regs">5 · Permits checklist</button>
+  <button type="button" data-goto="sec-pro">Free vs Pro</button>
+ </nav>
+
+ <div class="grid">
+  <div class="col">
+   <section class="card no-print" id="sec-project">
+    <h2>Start with a sample</h2>
+    <p class="sub">Instant demo, no blueprint needed. Everything below recalculates live as you change it. Your current project autosaves in this browser (single project, free).</p>
+    <div class="samples">
+     <button class="sample" id="samplePole" type="button"><b>40 &times; 60 pole barn / shop</b><span>14 ft walls, slab, steel siding, 2 overhead doors, self-perform concrete</span></button>
+     <button class="sample" id="sampleHouse" type="button"><b>3-bed house, 32 &times; 48</b><span>1 story + basement, stick frame, mid finish, hire a GC</span></button>
+    </div>
+
+    <h3>Building</h3>
+    <div class="form">
+     <div class="field full"><label for="inType">Building type</label>
+      <select id="inType"><option value="house">House</option><option value="pole">Pole barn / shop</option><option value="garage">Garage</option><option value="addition">Addition</option></select></div>
+     <div class="field"><label for="inLength">Length (ft)</label><input id="inLength" type="number" min="8" max="300" step="1"></div>
+     <div class="field"><label for="inWidth">Width (ft)</label><input id="inWidth" type="number" min="8" max="200" step="1"></div>
+     <div class="field"><label for="inWallH">Wall height (ft) <span class="hint">per story</span></label><input id="inWallH" type="number" min="7" max="24" step="0.5"></div>
+     <div class="field"><label for="inStories">Stories</label><input id="inStories" type="number" min="1" max="3" step="1"></div>
+     <div class="field"><label for="inFoundation">Foundation</label>
+      <select id="inFoundation"><option value="slab">Slab on grade</option><option value="crawl">Crawlspace</option><option value="basement">Basement</option><option value="stem">Footings + stem wall</option></select></div>
+     <div class="field"><label for="inSlabIn">Slab thickness (in)</label><input id="inSlabIn" type="number" min="3" max="12" step="0.5"></div>
+     <div class="field"><label for="inFraming">Framing</label>
+      <select id="inFraming"><option value="stick">Stick frame</option><option value="pole">Pole barn</option><option value="steel">Steel</option></select></div>
+     <div class="field"><label for="inRoof">Roof type</label>
+      <select id="inRoof"><option value="gable">Gable</option><option value="hip">Hip</option><option value="shed">Shed / mono-slope</option><option value="flat">Flat-ish</option></select></div>
+     <div class="field"><label for="inPitch">Roof pitch (rise / 12)</label><input id="inPitch" type="number" min="0" max="16" step="0.5"></div>
+     <div class="field"><label for="inSiding">Siding</label>
+      <select id="inSiding"><option value="steel">Steel panel</option><option value="vinyl">Vinyl</option><option value="fiber">Fiber cement</option><option value="wood">Wood</option></select></div>
+     <div class="field"><label for="inFinish">Interior finish</label>
+      <select id="inFinish"><option value="shell">Shell</option><option value="basic">Basic</option><option value="mid">Mid</option><option value="high">High</option></select></div>
+     <div class="field"><label for="inLabor">Labor mode</label>
+      <select id="inLabor"><option value="diy">DIY (own labor)</option><option value="gc">Hire a GC</option><option value="selfConcrete">Self-perform concrete, hire the rest</option></select></div>
+    </div>
+
+    <h3>Openings</h3>
+    <div class="form">
+     <div class="field"><label for="inWindows">Windows</label><input id="inWindows" type="number" min="0" max="100" step="1"></div>
+     <div class="field"><label for="inExtDoors">Exterior doors</label><input id="inExtDoors" type="number" min="0" max="30" step="1"></div>
+     <div class="field"><label for="inOhDoors">Overhead / garage doors</label><input id="inOhDoors" type="number" min="0" max="20" step="1"></div>
+     <div class="field"><label for="inContingency">Contingency (%)</label><input id="inContingency" type="number" min="0" max="40" step="1"></div>
+     <div class="field"><label for="inRange">Low/high range (&plusmn;%)</label><input id="inRange" type="number" min="0" max="40" step="1"></div>
+    </div>
+
+    <h3>Location</h3>
+    <div class="form">
+     <div class="field"><label for="inState">State</label><input id="inState" type="text" maxlength="30" placeholder="MN"></div>
+     <div class="field"><label for="inCounty">County</label><input id="inCounty" type="text" maxlength="40" placeholder="Rock"></div>
+    </div>
+    <p class="sub" style="margin-top:10px">Location drives the permits checklist and frost-depth note. It does not auto-price your market — localize the unit prices below.</p>
+
+    <details id="pricesDetails">
+     <summary>Unit prices — editable estimates (localize these)</summary>
+     <p class="sub" style="margin-top:8px">Defaults are rough Midwest small-town planning estimates, circa 2026. They are <b>not quotes</b>. Change any price and the whole budget updates. Finish level and siding type apply multipliers to some rates; the takeoff table shows the effective unit price used.</p>
+     <div class="prices" id="pricesGrid"></div>
+     <div class="toolbar"><button class="btn small" id="btnResetPrices" type="button">Reset prices to defaults</button></div>
+    </details>
+   </section>
+
+   <section class="card" id="sec-regs">
+    <h2>Permits &amp; regulations checklist</h2>
+    <p class="sub" id="regsSub">Generated from building type and location.</p>
+    <div class="note red" style="margin-bottom:12px"><b>General guidance only — not legal advice.</b> Rules vary by city, township, and county. Verify every item with your local building official before you build or pour.</div>
+    <div class="checklist" id="checklist"></div>
+    <div class="toolbar no-print">
+     <button class="btn small" id="btnUncheck" type="button">Uncheck all</button>
+     <button class="btn small" data-pro="Regulation pack PDF" type="button">Download regulation pack PDF <span class="badge pro">Pro</span></button>
+    </div>
+   </section>
+
+   <section class="card no-print" id="sec-pro">
+    <h2>Free vs Pro</h2>
+    <p class="sub">Demo paywall structure. Nothing here charges a card.</p>
+    <div class="tablewrap"><table class="matrix">
+     <thead><tr><th>Feature</th><th>Free</th><th>Pro</th></tr></thead>
+     <tbody>
+      <tr><td>Budget estimate + takeoff</td><td><span class="badge free">Included</span></td><td><span class="badge free">Included</span></td></tr>
+      <tr><td>3D massing preview</td><td><span class="badge free">Included</span></td><td><span class="badge free">Included</span></td></tr>
+      <tr><td>Blueprint view + manual measure</td><td><span class="badge free">Included</span></td><td><span class="badge free">Included</span></td></tr>
+      <tr><td>Permits checklist</td><td><span class="badge free">Included</span></td><td><span class="badge free">Included</span></td></tr>
+      <tr><td>Single-project autosave</td><td><span class="badge free">Included</span></td><td><span class="badge free">Included</span></td></tr>
+      <tr><td>Full takeoff CSV export</td><td>—</td><td><span class="badge pro">Pro</span></td></tr>
+      <tr><td>Saved projects (multi-project)</td><td>—</td><td><span class="badge pro">Pro</span></td></tr>
+      <tr><td>Regulation pack PDF</td><td>—</td><td><span class="badge pro">Pro</span></td></tr>
+      <tr><td>Blueprint AI takeoff</td><td>—</td><td><span class="badge pro">Pro</span></td></tr>
+     </tbody></table></div>
+    <h3>Pro features</h3>
+    <div class="pro-grid">
+     <button class="pro-btn" data-pro="Full takeoff CSV export" type="button">🔒 CSV export <span class="badge pro">Pro</span><span>Line-by-line takeoff for your spreadsheet / bid sheet</span></button>
+     <button class="pro-btn" data-pro="Saved projects" type="button">🔒 Saved projects <span class="badge pro">Pro</span><span>Keep every job, duplicate bids, compare options</span></button>
+     <button class="pro-btn" data-pro="Regulation pack PDF" type="button">🔒 Regulation pack <span class="badge pro">Pro</span><span>Printable permit + inspection packet</span></button>
+     <button class="pro-btn" data-pro="Blueprint AI takeoff" type="button">🔒 AI takeoff <span class="badge pro">Pro</span><span>Auto-read dimensions &amp; openings from a blueprint</span></button>
+    </div>
+   </section>
+  </div>
+
+  <div class="col">
+   <section class="card no-print" id="sec-3d">
+    <h2>3D preview</h2>
+    <p class="sub">Drag to rotate. Rebuilds live from footprint, wall height, stories, roof type and pitch. Massing model only — not structural drawings.</p>
+    <canvas class="view" id="view3d" aria-label="3D building preview"></canvas>
+    <div class="toolbar">
+     <div class="checks">
+      <label><input type="checkbox" id="layerFoundation" checked> Foundation</label>
+      <label><input type="checkbox" id="layerWalls" checked> Walls</label>
+      <label><input type="checkbox" id="layerRoof" checked> Roof</label>
+      <label><input type="checkbox" id="layerOpenings" checked> Openings</label>
+      <label><input type="checkbox" id="autoRotate"> Auto-rotate</label>
+     </div>
+     <div class="spacer"></div>
+     <button class="btn small" id="btnResetView" type="button">Reset view</button>
+    </div>
+    <dl class="kv" id="dimsKv"></dl>
+   </section>
+
+   <section class="card no-print" id="sec-blueprint">
+    <h2>Blueprint &amp; measure</h2>
+    <p class="sub">Drop a blueprint image (PNG/JPG), set the scale from a known dimension, then click points to measure. Measurements are for planning — verify against the stamped drawings.</p>
+    <div class="drop" id="dropZone">
+     <b>Drag &amp; drop a blueprint image here</b><br>or
+     <button class="btn small navy" id="btnPickFile" type="button">Choose file</button>
+     <div style="font-size:12.5px;margin-top:6px">PNG / JPG render and measure in the browser. PDF files are accepted but not rendered yet (see note after upload).</div>
+     <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,application/pdf,.pdf" hidden>
+    </div>
+    <div id="pdfNote" class="note" style="display:none;margin-top:10px"></div>
+    <div class="toolbar">
+     <div class="seg" role="group" aria-label="Blueprint mode">
+      <button type="button" id="modePan" class="on">Pan</button>
+      <button type="button" id="modeScale">Set scale</button>
+      <button type="button" id="modeMeasure">Measure</button>
+     </div>
+     <button class="btn small" id="zoomOut" type="button">− Zoom</button>
+     <button class="btn small" id="zoomIn" type="button">+ Zoom</button>
+     <button class="btn small" id="zoomFit" type="button">Fit</button>
+     <div class="spacer"></div>
+     <span id="scaleStatus" style="font-size:13px;color:var(--muted)">No blueprint loaded</span>
+    </div>
+    <canvas class="view" id="blueprintCanvas" aria-label="Blueprint viewer"></canvas>
+    <div class="toolbar">
+     <label style="font-size:13.5px;font-weight:650">Known distance for scale (ft)
+      <input id="scaleFeet" type="number" min="0.1" step="0.1" value="40" style="width:90px;padding:7px 8px;border:1px solid #bfcddd;border-radius:8px;margin-left:6px">
+     </label>
+     <button class="btn small navy" id="btnApplyScale" type="button">Apply scale from 2 clicked points</button>
+     <button class="btn small" id="btnClearMeasure" type="button">Clear measurements</button>
+    </div>
+    <p class="sub" id="measureHint">How it works: choose <b>Set scale</b>, click both ends of a dimension you know (e.g. the 40 ft wall), enter that distance, hit Apply. Then switch to <b>Measure</b> and click pairs of points. Mouse wheel zooms; Pan mode drags.</p>
+    <ol class="measure-list" id="measureList"></ol>
+   </section>
+
+   <section class="card" id="sec-budget">
+    <div class="print-only">
+     <h2>BuildScope estimate</h2>
+     <p class="sub" id="printSummary"></p>
+    </div>
+    <h2>Material takeoff &amp; budget</h2>
+    <p class="sub">Quantities from geometry, priced from the editable unit-price panel. Allowances (electrical / plumbing / HVAC) are per-sq-ft planning numbers by finish level, not subcontractor bids. Footings follow the field rule: <b>1 ft wider each side than the wall</b> (footing width = wall thickness + 2 ft).</p>
+    <div class="tablewrap"><table id="takeoffTable">
+     <thead><tr><th>Item</th><th class="num">Qty</th><th>Unit</th><th class="num">Unit price</th><th class="num">Line total</th></tr></thead>
+     <tbody id="takeoffBody"></tbody>
+    </table></div>
+    <div class="note blue" id="laborNote" style="margin-top:12px"></div>
+    <div class="toolbar no-print">
+     <button class="btn navy" id="btnCopy" type="button">Copy summary to clipboard</button>
+     <button class="btn" id="btnPrint" type="button">Print / save PDF estimate</button>
+     <button class="btn" data-pro="Full takeoff CSV export" type="button">Export CSV <span class="badge pro">Pro</span></button>
+    </div>
+    <p class="sub">Planning estimate only. Get supplier quotes and subcontractor bids before committing; concrete, lumber, and truss pricing move fast and vary by yard and delivery distance.</p>
+   </section>
+  </div>
+ </div>
+</main>
+<footer>BuildScope (working name) — MVP demo. Estimates are planning numbers, not bids, quotes, or legal/code advice. Verify dimensions, prices, frost depth, and permit requirements locally before building.</footer>
+
+<div class="modal-back" id="upgradeModal" role="dialog" aria-modal="true" aria-labelledby="upgradeTitle">
+ <div class="modal">
+  <span class="badge pro">Pro</span>
+  <h2 id="upgradeTitle">BuildScope Pro</h2>
+  <p class="sub" id="upgradeFeature" style="color:var(--muted)"></p>
+  <div class="price">$19<span style="font-size:16px;color:var(--muted)">/mo demo pricing</span></div>
+  <p style="color:var(--muted);font-size:13.5px;margin:4px 0">or $149/yr — placeholder prices for the demo. No real payment is taken in this MVP.</p>
+  <ul>
+   <li>Full takeoff CSV export</li>
+   <li>Unlimited saved projects</li>
+   <li>Regulation pack PDF</li>
+   <li>Blueprint AI takeoff (roadmap)</li>
+  </ul>
+  <div class="toolbar">
+   <button class="btn primary" id="btnUpgradeDemo" type="button">Upgrade (demo)</button>
+   <button class="btn" id="btnCloseModal" type="button">Not now</button>
+  </div>
+ </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+"use strict";
+/* BuildScope MVP — single-file, no external dependencies.
+   All math is planning-estimate geometry; see build log for hand-checks. */
+var $ = function(id){ return document.getElementById(id); };
+function clamp(v,lo,hi){ return Math.max(lo, Math.min(hi, v)); }
+function num(v,fallback){ var n = parseFloat(v); return isFinite(n) ? n : fallback; }
+function money(n){ return "$" + Math.round(n).toLocaleString("en-US"); }
+function fmt(n,d){ return Number(n).toLocaleString("en-US",{minimumFractionDigits:d||0,maximumFractionDigits:d||0}); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+
+var PRICE_DEFS = [
+ ["excavationYd","Excavation","$/cu yd",14],
+ ["gravelTon","Gravel base, delivered","$/ton",18],
+ ["concreteYd","Concrete, delivered","$/cu yd",165],
+ ["rebarLf","Rebar (#4) + ties/chairs","$/lin ft",0.95],
+ ["lumberBf","Framing lumber","$/board ft",0.95],
+ ["steelFrameSf","Steel framing package","$/sq ft floor",14],
+ ["trussEach","Truss (32 ft span ref.)","$/each",285],
+ ["roofingSquare","Roofing installed matl.","$/square",285],
+ ["sidingSf","Siding material (base)","$/sq ft",3.25],
+ ["windowEach","Window unit","$/each",650],
+ ["extDoorEach","Exterior door unit","$/each",950],
+ ["ohDoorEach","Overhead door + opener","$/each",1850],
+ ["insulationSf","Insulation","$/sq ft",1.85],
+ ["drywallSheet","Drywall sheet 4x8 + mud/screws","$/sheet",18],
+ ["flooringSf","Flooring material (mid ref.)","$/sq ft",4.50],
+ ["electricalSf","Electrical allowance (mid ref.)","$/sq ft",8],
+ ["plumbingSf","Plumbing allowance (mid ref.)","$/sq ft",7],
+ ["hvacSf","HVAC allowance (mid ref.)","$/sq ft",7],
+ ["interiorSf","Kitchen/bath/trim allowance (mid ref.)","$/sq ft",6],
+ ["permitFlat","Permits & fees","flat $",850],
+ ["equipmentFlat","Equipment rental / delivery","flat $",1200],
+ ["gcLaborPct","GC labor","% of direct",45],
+ ["hiredLaborPct","Hired labor (non-concrete)","% of non-conc.",30]
+];
+var DEFAULT_PRICES = {};
+PRICE_DEFS.forEach(function(d){ DEFAULT_PRICES[d[0]] = d[3]; });
+
+var SAMPLE_POLE = {type:"pole",length:60,width:40,wallH:14,stories:1,foundation:"slab",slabIn:5,framing:"pole",roof:"gable",pitch:4,siding:"steel",finish:"shell",labor:"selfConcrete",windows:4,extDoors:2,ohDoors:2,contingency:10,range:12,state:"MN",county:"Rock"};
+var SAMPLE_HOUSE = {type:"house",length:48,width:32,wallH:9,stories:1,foundation:"basement",slabIn:4,framing:"stick",roof:"gable",pitch:6,siding:"vinyl",finish:"mid",labor:"gc",windows:14,extDoors:2,ohDoors:0,contingency:10,range:12,state:"MN",county:"Rock"};
+
+var state = JSON.parse(JSON.stringify(SAMPLE_POLE));
+var prices = JSON.parse(JSON.stringify(DEFAULT_PRICES));
+var lastCalc = null;
+
+var FIELD_MAP = [
+ ["inType","type","text"],["inLength","length","num"],["inWidth","width","num"],
+ ["inWallH","wallH","num"],["inStories","stories","num"],["inFoundation","foundation","text"],
+ ["inSlabIn","slabIn","num"],["inFraming","framing","text"],["inRoof","roof","text"],
+ ["inPitch","pitch","num"],["inSiding","siding","text"],["inFinish","finish","text"],
+ ["inLabor","labor","text"],["inWindows","windows","num"],["inExtDoors","extDoors","num"],
+ ["inOhDoors","ohDoors","num"],["inContingency","contingency","num"],["inRange","range","num"],
+ ["inState","state","text"],["inCounty","county","text"]
+];
+function writeInputs(){
+ FIELD_MAP.forEach(function(f){ $(f[0]).value = state[f[1]]; });
+}
+function readInputs(){
+ FIELD_MAP.forEach(function(f){
+   var el = $(f[0]);
+   state[f[1]] = (f[2]==="num") ? num(el.value, 0) : el.value;
+ });
+ state.length = clamp(state.length||40, 8, 300);
+ state.width = clamp(state.width||32, 8, 200);
+ state.wallH = clamp(state.wallH||9, 7, 24);
+ state.stories = clamp(Math.round(state.stories||1), 1, 3);
+ state.slabIn = clamp(state.slabIn||4, 3, 12);
+ state.pitch = clamp(state.pitch||0, 0, 16);
+ state.windows = clamp(Math.round(state.windows||0),0,100);
+ state.extDoors = clamp(Math.round(state.extDoors||0),0,30);
+ state.ohDoors = clamp(Math.round(state.ohDoors||0),0,20);
+ state.contingency = clamp(state.contingency||0,0,40);
+ state.range = clamp(state.range||0,0,40);
+}
+function buildPriceInputs(){
+ var grid = $("pricesGrid"); grid.innerHTML = "";
+ PRICE_DEFS.forEach(function(d){
+   var wrap = document.createElement("div"); wrap.className = "price-field";
+   var lab = document.createElement("label"); lab.textContent = d[1] + " (est.)";
+   lab.setAttribute("for","price-"+d[0]);
+   var row = document.createElement("div"); row.className = "in";
+   var inp = document.createElement("input");
+   inp.id = "price-"+d[0]; inp.type = "number"; inp.min = "0"; inp.step = "any";
+   inp.value = prices[d[0]];
+   inp.addEventListener("input", function(){
+     prices[d[0]] = Math.max(0, num(inp.value, 0));
+     recalc();
+   });
+   var unit = document.createElement("span"); unit.className = "unit"; unit.textContent = d[2];
+   row.appendChild(inp); row.appendChild(unit);
+   wrap.appendChild(lab); wrap.appendChild(row);
+   grid.appendChild(wrap);
+ });
+}
+function saveLocal(){
+ try{ localStorage.setItem("buildscope-autosave", JSON.stringify({state:state, prices:prices})); }catch(e){}
+}
+function loadLocal(){
+ try{
+   var raw = localStorage.getItem("buildscope-autosave");
+   if(!raw) return false;
+   var data = JSON.parse(raw);
+   if(data && data.state && data.prices){
+     state = Object.assign({}, SAMPLE_POLE, data.state);
+     prices = Object.assign({}, DEFAULT_PRICES, data.prices);
+     return true;
+   }
+ }catch(e){}
+ return false;
+}
+
+/* ---------- Takeoff math ----------
+   Geometry conventions (also in build log):
+   - Footing width = wall thickness + 2 ft (1 ft each side, Brandon's rule), 12 in thick.
+   - Slab concrete includes 7% waste/overbreak. Roofing includes 10% waste.
+   - Roof plan includes 1 ft overhang each side: (L+2) x (W+2), times pitch factor.
+   - Openings deducted from siding at 15 sf/window, 21 sf/ext door, 100 sf/overhead door.
+   - Rebar: slab grid 2 ft o.c. both ways + 2 footing runs + foundation-wall steel allowance.
+*/
+function calculate(s, p){
+ var L=s.length, W=s.width, H=s.wallH, stories=s.stories;
+ var floorArea = L*W;
+ var totalFloor = floorArea*stories;
+ var perimeter = 2*(L+W);
+ var wallGross = perimeter*H*stories;
+ var pitchFactor = Math.sqrt(1 + Math.pow(s.pitch/12,2));
+ var gableArea = 0;
+ if(s.roof==="gable") gableArea = (W*W*s.pitch)/24; /* two triangles: 2 * .5*W*(W/2*pitch/12) */
+ if(s.roof==="shed") gableArea = L*W*(s.pitch/12)*0.5;
+ var openingsArea = s.windows*15 + s.extDoors*21 + s.ohDoors*100;
+ var sidingArea = Math.max(0, wallGross + gableArea - openingsArea);
+
+ var wallThickFt = (s.foundation==="slab") ? 0.5 : 8/12;
+ var footingWidthFt = wallThickFt + 2;
+ var footingYd = perimeter * footingWidthFt * 1 / 27;
+ var foundWallH = s.foundation==="basement" ? 8 : (s.foundation==="crawl"||s.foundation==="stem") ? 3 : 0;
+ var foundWallYd = perimeter * foundWallH * (8/12) / 27;
+ var slabYdRaw = L*W*(s.slabIn/12)/27;
+ var slabYd = slabYdRaw * 1.07;
+ var concreteYd = footingYd + foundWallYd + slabYd;
+
+ var excavationYd;
+ if(s.foundation==="basement") excavationYd = (L+4)*(W+4)*8/27;
+ else if(s.foundation==="crawl") excavationYd = floorArea*2.5/27;
+ else if(s.foundation==="stem") excavationYd = perimeter*2.5*4/27;
+ else excavationYd = (L+2)*(W+2)*0.75/27;
+
+ var gravelTons = (L*W*0.5/27) * 1.4; /* 6 in base, ~1.4 tons per cu yd compacted */
+ if(s.foundation==="stem") gravelTons += perimeter*2*0.5/27*1.4;
+
+ var slabRebarLf = (Math.floor(L/2)+1)*W + (Math.floor(W/2)+1)*L;
+ var footingRebarLf = perimeter*2;
+ var wallRebarLf = foundWallH>0 ? perimeter*foundWallH*0.75 : 0;
+ var rebarLf = slabRebarLf + footingRebarLf + wallRebarLf;
+ var rebarTons = rebarLf * 0.668 / 2000; /* #4 bar lb/ft */
+
+ /* Framing */
+ var framingQty, framingUnit, framingPrice, framingDetail;
+ var studCount = Math.ceil((perimeter*12/16) * stories * 1.3); /* 16 in o.c. + corners/interior */
+ if(s.framing==="steel"){
+   framingQty = floorArea; framingUnit = "sq ft"; framingPrice = p.steelFrameSf;
+   framingDetail = "Steel package allowance per sq ft of floor";
+ } else if(s.framing==="pole"){
+   var posts = Math.ceil(perimeter/8) + 4;
+   var postBf = posts * (6*6*H/12);
+   var girtPurlinBf = (wallGross + floorArea) * 1.1;
+   framingQty = postBf + girtPurlinBf; framingUnit = "board ft"; framingPrice = p.lumberBf;
+   framingDetail = posts + " posts @ ~8 ft o.c. + girts/purlins allowance";
+ } else {
+   var studBf = studCount * (2*6*H/12);
+   var plateBf = perimeter*3*(2*6/12)*stories;
+   var interiorBf = totalFloor * 0.9;
+   var floorRoofBf = totalFloor * 1.8 + (wallGross + floorArea) * 0.7; /* joists/subfloor + sheathing equiv. */
+   framingQty = studBf + plateBf + interiorBf + floorRoofBf; framingUnit = "board ft"; framingPrice = p.lumberBf;
+   framingDetail = "~" + fmt(studCount) + " studs (16 in o.c. +30%) + plates, interior walls, floor system & sheathing equiv.";
+ }
+
+ var trussSpacing = s.framing==="pole" ? 4 : (s.framing==="steel" ? 20 : 2);
+ var trussCount = Math.floor(L/trussSpacing) + 1;
+ var trussUnit = p.trussEach * (W/32); /* scaled from 32 ft reference span */
+
+ var roofPlan = (L+2)*(W+2);
+ var roofFactor = pitchFactor;
+ if(s.roof==="hip") roofFactor = pitchFactor*1.05;
+ if(s.roof==="flat") roofFactor = 1.02;
+ var roofingSquares = roofPlan * roofFactor / 100 * 1.10;
+
+ var sidingMult = {steel:0.75, vinyl:1.0, fiber:1.6, wood:1.4}[s.siding] || 1;
+ var elecMult = {shell:0.3, basic:0.75, mid:1.0, high:1.5}[s.finish];
+ var plumbMult = {shell:0, basic:0.6, mid:1.0, high:1.4}[s.finish];
+ var hvacMult = {shell:0, basic:0.7, mid:1.0, high:1.4}[s.finish];
+ var interiorMult = {shell:0, basic:0.5, mid:1.0, high:2.0}[s.finish];
+ var flooringMult = {shell:0, basic:0.7, mid:1.0, high:1.8}[s.finish];
+
+ var insulationSf = (s.finish==="shell") ? floorArea : (wallGross + floorArea);
+ var drywallSf = (s.finish==="shell") ? 0 : (wallGross + totalFloor*0.8);
+ var drywallSheets = drywallSf/32*1.10;
+ var flooringSf = (s.finish==="shell") ? 0 : totalFloor;
+
+ var lines = [];
+ function section(t){ lines.push({section:t}); }
+ function line(name, qty, unit, unitPrice, detail, group){
+   lines.push({name:name, qty:qty, unit:unit, unitPrice:unitPrice, total:qty*unitPrice, detail:detail||"", group:group||"other"});
+ }
+ section("Site & concrete");
+ line("Excavation", excavationYd, "cu yd", p.excavationYd,
+   s.foundation==="basement" ? "Full basement dig, 8 ft, +2 ft working room" : "Foundation/slab excavation allowance", "concrete");
+ line("Gravel base (6 in, compacted)", gravelTons, "tons", p.gravelTon, "Under slab; ~1.4 tons/cu yd", "concrete");
+ line("Footing concrete", footingYd, "cu yd", p.concreteYd,
+   "Footing " + footingWidthFt.toFixed(2) + " ft wide (wall " + fmt(wallThickFt*12) + " in + 1 ft each side) x 12 in thick x " + fmt(perimeter) + " ft perimeter", "concrete");
+ if(foundWallYd>0) line("Foundation wall concrete", foundWallYd, "cu yd", p.concreteYd,
+   fmt(foundWallH) + " ft walls, 8 in thick, " + fmt(perimeter) + " ft perimeter", "concrete");
+ line("Floor slab concrete (" + s.slabIn + " in)", slabYd, "cu yd", p.concreteYd,
+   fmt(L) + "x" + fmt(W) + " ft slab = " + slabYdRaw.toFixed(1) + " cu yd + 7% waste", "concrete");
+ line("Rebar (#4)", rebarLf, "lin ft", p.rebarLf,
+   "Slab grid 2 ft o.c. + footing runs" + (foundWallH>0?" + wall steel":"") + " (~" + rebarTons.toFixed(2) + " tons)", "concrete");
+
+ section("Structure & envelope");
+ line(s.framing==="steel" ? "Steel framing" : "Framing lumber", framingQty, framingUnit, framingPrice, framingDetail);
+ line(s.framing==="steel" ? "Roof frames / purlin sets" : "Trusses", trussCount, "each", trussUnit,
+   "Every " + trussSpacing + " ft along " + fmt(L) + " ft length; priced scaled to " + fmt(W) + " ft span");
+ line("Roofing", roofingSquares, "squares", p.roofingSquare,
+   "Pitch factor " + roofFactor.toFixed(3) + " on " + fmt(roofPlan) + " sq ft plan (incl. overhang) + 10% waste");
+ line("Siding (" + s.siding + ")", sidingArea, "sq ft", p.sidingSf*sidingMult,
+   "Walls " + fmt(wallGross) + " + gable " + fmt(gableArea) + " - openings " + fmt(openingsArea) + " sq ft");
+ line("Windows", s.windows, "each", p.windowEach, "Unit allowance; size/spec moves this a lot");
+ line("Exterior doors", s.extDoors, "each", p.extDoorEach, "Unit + hardware allowance");
+ line("Overhead / garage doors", s.ohDoors, "each", p.ohDoorEach, "Door + opener allowance (~10x10 ref.)");
+ line("Insulation", insulationSf, "sq ft", p.insulationSf,
+   s.finish==="shell" ? "Roof/ceiling only at shell level" : "Walls + ceiling");
+
+ section("Interior & systems (allowances)");
+ line("Drywall", drywallSheets, "sheets", p.drywallSheet,
+   s.finish==="shell" ? "None at shell level" : fmt(drywallSf) + " sq ft / 32 sq ft per sheet + 10% waste");
+ line("Flooring", flooringSf, "sq ft", p.flooringSf*flooringMult,
+   s.finish==="shell" ? "Bare concrete at shell level" : "Finish-level multiplier x" + flooringMult);
+ line("Electrical allowance", totalFloor, "sq ft", p.electricalSf*elecMult, "Per sq ft by finish level (x" + elecMult + "); shell = basic shop power/lighting");
+ line("Plumbing allowance", totalFloor, "sq ft", p.plumbingSf*plumbMult, "Per sq ft by finish level (x" + plumbMult + ")");
+ line("HVAC allowance", totalFloor, "sq ft", p.hvacSf*hvacMult, "Per sq ft by finish level (x" + hvacMult + ")");
+ line("Kitchen, bath & interior trim", totalFloor, "sq ft", p.interiorSf*interiorMult,
+   s.finish==="shell" ? "None at shell level" : "Cabinets/fixtures/trim/paint allowance by finish level (x" + interiorMult + ")");
+
+ section("Fees & equipment");
+ line("Permits & fees", 1, "flat", p.permitFlat, "Placeholder — actual fees are local; see checklist");
+ line("Equipment rental / delivery", 1, "flat", p.equipmentFlat, "Skid steer, pump, lifts, dumpsters as needed");
+
+ var direct = 0, concreteGroup = 0;
+ lines.forEach(function(l){ if(l.total!=null){ direct += l.total; if(l.group==="concrete") concreteGroup += l.total; } });
+
+ var labor = 0, laborNote = "";
+ var estHours = Math.round(totalFloor * (s.finish==="shell" ? 0.35 : 0.9));
+ if(s.labor==="diy"){
+   labor = 0;
+   laborNote = "DIY: labor priced at $0, but budget roughly " + fmt(estHours) + " hours of your own time (very rough planning figure) plus any licensed-trade work your jurisdiction requires you to hire out.";
+ } else if(s.labor==="gc"){
+   labor = direct * (p.gcLaborPct/100);
+   laborNote = "Hire a GC: labor at " + p.gcLaborPct + "% of direct costs (editable). GC markup, supervision, and warranty are inside that figure only if your GC prices that way — confirm in writing.";
+ } else {
+   labor = (direct - concreteGroup) * (p.hiredLaborPct/100);
+   laborNote = "Self-perform concrete: excavation/gravel/concrete/rebar labor is your own time ($0 in this budget); the rest is hired at " + p.hiredLaborPct + "% of non-concrete direct costs. Your concrete crew time is real cost even when it is not cash out.";
+ }
+ var contingencyAmt = (direct + labor) * (s.contingency/100);
+ var total = direct + labor + contingencyAmt;
+ var low = total * (1 - s.range/100), high = total * (1 + s.range/100);
+
+ return {lines:lines, direct:direct, concreteGroup:concreteGroup, labor:labor, laborNote:laborNote,
+   contingencyAmt:contingencyAmt, total:total, low:low, high:high,
+   floorArea:floorArea, totalFloor:totalFloor, perimeter:perimeter, concreteYd:concreteYd,
+   footingYd:footingYd, slabYd:slabYd, roofingSquares:roofingSquares, pitchFactor:roofFactor,
+   sidingArea:sidingArea, estHours:estHours, psf: totalFloor>0 ? total/totalFloor : 0};
+}
+
+var TYPE_LABELS = {house:"House", pole:"Pole barn / shop", garage:"Garage", addition:"Addition"};
+function projectLabel(){
+ return TYPE_LABELS[state.type] + " — " + fmt(state.length) + " x " + fmt(state.width) + " ft, " +
+   fmt(state.wallH) + " ft walls, " + state.stories + (state.stories>1?" stories":" story") + ", " +
+   state.foundation + " foundation, " + state.roof + " roof " + state.pitch + "/12, " +
+   state.finish + " finish" + (state.county||state.state ? " (" + [state.county?state.county+" County":"", state.state].filter(Boolean).join(", ") + ")" : "");
+}
+function renderBudget(c){
+ var body = $("takeoffBody"); body.innerHTML = "";
+ c.lines.forEach(function(l){
+   var tr = document.createElement("tr");
+   if(l.section){ tr.className="section"; tr.innerHTML = "<td colspan='5'>"+esc(l.section)+"</td>"; }
+   else{
+     var qtyTxt = (l.unit==="flat"||l.unit==="each"||l.unit==="sheets") ? fmt(l.qty, l.unit==="sheets"?1:0) : fmt(l.qty,1);
+     tr.innerHTML = "<td><b>"+esc(l.name)+"</b>"+(l.detail?"<div class='detail'>"+esc(l.detail)+"</div>":"")+"</td>"+
+       "<td class='num'>"+qtyTxt+"</td><td>"+esc(l.unit)+"</td>"+
+       "<td class='num'>"+money(l.unitPrice)+"</td><td class='num'><b>"+money(l.total)+"</b></td>";
+   }
+   body.appendChild(tr);
+ });
+ function addRow(label, amount, cls, note){
+   var tr=document.createElement("tr"); tr.className=cls||"subtotal";
+   tr.innerHTML="<td><b>"+esc(label)+"</b>"+(note?"<div class='detail'>"+esc(note)+"</div>":"")+"</td><td></td><td></td><td></td><td class='num'>"+money(amount)+"</td>";
+   body.appendChild(tr);
+ }
+ addRow("Direct costs (materials, allowances, fees)", c.direct);
+ addRow("Labor", c.labor, "subtotal",
+   state.labor==="diy" ? "DIY — own time, ~"+fmt(c.estHours)+" hrs" :
+   state.labor==="gc" ? prices.gcLaborPct+"% of direct" : prices.hiredLaborPct+"% of non-concrete direct; concrete self-performed");
+ addRow("Contingency ("+state.contingency+"%)", c.contingencyAmt);
+ addRow("Estimated total", c.total, "total", "Planning range "+money(c.low)+" – "+money(c.high)+" (±"+state.range+"%)");
+
+ $("sumTotal").textContent = money(c.total);
+ $("sumRange").textContent = "Range " + money(c.low) + " – " + money(c.high) + " (±" + state.range + "%)";
+ $("sumPsf").textContent = money(c.psf);
+ $("sumArea").textContent = fmt(c.totalFloor) + " sq ft floor (" + fmt(c.floorArea) + " footprint)";
+ $("sumDirect").textContent = money(c.direct);
+ $("sumLabor").textContent = money(c.labor);
+ $("sumLaborNote").textContent = state.labor==="diy" ? "DIY · ~"+fmt(c.estHours)+" hrs own time" :
+   state.labor==="gc" ? "GC at "+prices.gcLaborPct+"% of direct" : "Concrete self-performed";
+ $("sumConcrete").textContent = c.concreteYd.toFixed(1) + " yd³";
+ $("laborNote").textContent = c.laborNote;
+ $("printSummary").textContent = projectLabel() + " · Estimated total " + money(c.total) +
+   " (range " + money(c.low) + "–" + money(c.high) + ", " + money(c.psf) + "/sq ft). Planning estimate only — not a bid.";
+ var roofRise = state.roof==="gable" ? (state.width/2)*(state.pitch/12) :
+   state.roof==="shed" ? state.width*(state.pitch/12) :
+   state.roof==="hip" ? (Math.min(state.length,state.width)/2)*(state.pitch/12) : state.width*(state.pitch/12)*0.25;
+ var totalH = state.wallH*state.stories + roofRise;
+ $("dimsKv").innerHTML =
+   "<dt>Footprint</dt><dd>"+fmt(state.length)+" x "+fmt(state.width)+" ft ("+fmt(c.floorArea)+" sq ft)</dd>"+
+   "<dt>Wall height</dt><dd>"+fmt(state.wallH)+" ft x "+state.stories+" "+(state.stories>1?"stories":"story")+"</dd>"+
+   "<dt>Overall height</dt><dd>~"+totalH.toFixed(1)+" ft to ridge/top</dd>"+
+   "<dt>Roof</dt><dd>"+esc(state.roof)+", "+state.pitch+"/12 pitch · "+c.roofingSquares.toFixed(1)+" squares incl. waste</dd>"+
+   "<dt>Siding area</dt><dd>"+fmt(c.sidingArea)+" sq ft net of openings</dd>";
+}
+
+/* ---------- Regulations checklist ---------- */
+var NORTHERN = ["MN","WI","MI","ND","SD","IA","NE","MT","ME","VT","NH","NY","PA","OH","IN","IL","WY","ID","WA","OR","AK","MA","CT","RI","NJ"];
+var SOUTHERN = ["FL","TX","AZ","GA","AL","MS","LA","SC","HI"];
+function frostNote(st){
+ st = (st||"").trim().toUpperCase();
+ if(st==="MN" || st==="MINNESOTA") return "Minnesota frost depth is commonly in the ~42–60 in range depending on location — footings generally must bear below local frost depth. Confirm the exact depth for your county/city before digging.";
+ if(NORTHERN.indexOf(st)>=0) return "Northern state: frost depth is commonly ~36–60 in depending on location — footings generally must bear below local frost depth. Confirm the exact depth locally before digging.";
+ if(SOUTHERN.indexOf(st)>=0) return "Warmer climate: frost depth is typically shallower (often ~12–24 in), but wind, flood, and soil requirements may drive foundation design instead. Confirm locally.";
+ return "Footings generally must bear below local frost depth, which varies widely by state and county. Confirm the exact depth with your building official before digging.";
+}
+function checklistItems(){
+ var st = (state.state||"").trim(), co = (state.county||"").trim();
+ var where = [co?co+" County":"your county", st].filter(Boolean).join(", ");
+ var items = [
+  ["Building permit","Most new buildings, additions, and many garages/shops need a building permit in "+where+". Ask what drawings, site plan, and fees are required, and whether agricultural exemptions apply (they often do not cover shops with living space or commercial use)."],
+  ["Zoning, setbacks & lot coverage","Verify setbacks from property lines, road right-of-way, septic/well separations, height limits, and lot-coverage limits before staking the building. A variance, if needed, takes time."],
+  ["Frost depth & foundation",""+frostNote(st)],
+  ["Energy code","Insulation, window, air-sealing, and HVAC requirements generally follow the state-adopted energy code. Heated shops and houses are usually held to more than unheated storage — confirm which applies to this building."],
+  ["Utility locates (811)","Call 811 / your state one-call center before any digging, and hand-dig near marked utilities. Allow the required notice time."],
+  ["Driveway & culvert","New or widened driveways onto a county/township road may need a driveway/culvert permit and an approved culvert size. Check before hauling gravel."],
+  ["Stormwater / grading","Larger footprints or lots near water/wetlands can trigger grading, erosion-control, or stormwater review. Ask early — this can change site costs."]
+ ];
+ if(state.type==="house" || state.type==="addition"){
+   items.push(["Septic / sewer & well / water","Rural houses usually need an approved septic design (soil testing first) and well separation distances, or a sewer/water connection permit in town. Budget and schedule these before the foundation."]);
+   items.push(["Egress, smoke & CO alarms","Bedrooms need emergency escape openings and alarms are typically required. Confirm sizes/locations at plan review, not after framing."]);
+ }
+ if(state.type==="pole" || state.type==="garage"){
+   items.push(["Use classification","How the building will be used (storage, workshop, commercial, animals, living space) changes permit, fire, and energy requirements. Describe the real use up front."]);
+ }
+ if(state.foundation==="basement"){
+   items.push(["Basement specifics","Egress windows for bedrooms, radon mitigation rough-in in many northern areas, drain tile/sump, and dampproofing/waterproofing are commonly required or strongly advised. Confirm local rules."]);
+ }
+ items.push(["Inspection sequence (typical)","Footing → foundation walls → framing → rough-in (electrical/plumbing/HVAC) → insulation → final. Do not pour or cover work before the required inspection is signed off. Exact sequence is set locally."]);
+ items.push(["Licensed trades","Electrical, plumbing, and HVAC work often must be done or signed off by licensed trades, even on DIY builds. Confirm what you may legally self-perform."]);
+ items.push(["Final / occupancy","Final inspection and, for houses, a certificate of occupancy (where issued) close the permit. Keep inspection cards and approvals with your property records."]);
+ return items;
+}
+var checkedState = {};
+function renderChecklist(){
+ var st=(state.state||"").trim(), co=(state.county||"").trim();
+ $("regsSub").textContent = "Generated for a " + TYPE_LABELS[state.type].toLowerCase() +
+   (co||st ? " in " + [co?co+" County":"", st].filter(Boolean).join(", ") : "") +
+   ". Check items off as you confirm them locally.";
+ var wrap = $("checklist"); wrap.innerHTML = "";
+ checklistItems().forEach(function(it, i){
+   var key = it[0];
+   var div = document.createElement("label");
+   div.className = "check-item" + (checkedState[key] ? " done" : "");
+   var cb = document.createElement("input"); cb.type="checkbox"; cb.checked = !!checkedState[key];
+   cb.addEventListener("change", function(){ checkedState[key]=cb.checked; div.classList.toggle("done", cb.checked); });
+   var txt = document.createElement("div");
+   txt.innerHTML = "<b>"+esc(it[0])+"</b><span>"+esc(it[1])+"</span>";
+   div.appendChild(cb); div.appendChild(txt); wrap.appendChild(div);
+ });
+}
+
+function recalc(){
+ readInputs();
+ lastCalc = calculate(state, prices);
+ renderBudget(lastCalc);
+ renderChecklist();
+ saveLocal();
+}
+function loadSample(sample, label){
+ state = JSON.parse(JSON.stringify(sample));
+ writeInputs(); recalc();
+ toast(label + " loaded — budget, 3D, and checklist updated.");
+}
+var toastTimer = null;
+function toast(msg){
+ var t = $("toast"); t.textContent = msg; t.classList.add("show");
+ clearTimeout(toastTimer);
+ toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3200);
+}
+function summaryText(){
+ var c = lastCalc || calculate(state, prices);
+ var lines = [];
+ lines.push("BuildScope estimate — " + projectLabel());
+ lines.push("Estimated total: " + money(c.total) + "  (range " + money(c.low) + "–" + money(c.high) + ", ±" + state.range + "%)");
+ lines.push("Per sq ft: " + money(c.psf) + "  ·  Floor area: " + fmt(c.totalFloor) + " sq ft");
+ lines.push("Direct costs: " + money(c.direct) + "  ·  Labor: " + money(c.labor) + "  ·  Contingency " + state.contingency + "%: " + money(c.contingencyAmt));
+ lines.push("Concrete: " + c.concreteYd.toFixed(1) + " cu yd total (footings " + c.footingYd.toFixed(1) + ", slab " + c.slabYd.toFixed(1) + " incl. 7% waste)");
+ lines.push("Roofing: " + c.roofingSquares.toFixed(1) + " squares incl. waste  ·  Siding: " + fmt(c.sidingArea) + " sq ft");
+ lines.push("");
+ c.lines.forEach(function(l){
+   if(l.section) lines.push("[" + l.section + "]");
+   else lines.push("- " + l.name + ": " + fmt(l.qty,1) + " " + l.unit + " @ " + money(l.unitPrice) + " = " + money(l.total));
+ });
+ lines.push("");
+ lines.push("Planning estimate only — not a bid. Localize unit prices and verify permits/frost depth locally.");
+ return lines.join("\n");
+}
+function copySummary(){
+ var text = summaryText();
+ function fallback(){
+   var ta = document.createElement("textarea");
+   ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
+   document.body.appendChild(ta); ta.select();
+   try{ document.execCommand("copy"); toast("Summary copied to clipboard."); }
+   catch(e){ toast("Copy failed — use Print instead."); }
+   document.body.removeChild(ta);
+ }
+ if(navigator.clipboard && navigator.clipboard.writeText){
+   navigator.clipboard.writeText(text).then(function(){ toast("Summary copied to clipboard."); }, fallback);
+ } else fallback();
+}
+
+/* Upgrade modal (demo paywall) */
+function openUpgrade(feature){
+ $("upgradeFeature").textContent = feature + " is a Pro feature in this demo. The estimate, 3D preview, blueprint measure, and checklist stay free.";
+ $("upgradeModal").classList.add("open");
+}
+function closeUpgrade(){ $("upgradeModal").classList.remove("open"); }
+
+/* ---------- 3D massing renderer (custom canvas, painter's algorithm) ---------- */
+var view3d = {yaw:-0.65, pitch:0.42, dragging:false, lastX:0, lastY:0};
+var SIDING_COLORS = {steel:[122,143,163], vinyl:[196,205,214], fiber:[168,154,132], wood:[150,112,76]};
+var ROOF_COLOR = [74,84,96];
+var CONCRETE_COLOR = [158,163,168];
+function shade(rgb, f){
+ return "rgb(" + Math.round(clamp(rgb[0]*f,0,255)) + "," + Math.round(clamp(rgb[1]*f,0,255)) + "," + Math.round(clamp(rgb[2]*f,0,255)) + ")";
+}
+function buildFaces(){
+ /* Coordinates: x = length axis, y = width axis, z = up. Origin at footprint center, z=0 grade. */
+ var L=state.length, W=state.width, H=state.wallH*state.stories;
+ var faces = [];
+ function quad(pts, color, layer){ faces.push({pts:pts, color:color, layer:layer}); }
+ function box(x0,x1,y0,y1,z0,z1,color,layer){
+   quad([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]], color, layer);           /* top */
+   quad([[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]], color, layer);           /* front y0 */
+   quad([[x1,y1,z0],[x0,y1,z0],[x0,y1,z1],[x1,y1,z1]], color, layer);           /* back y1 */
+   quad([[x0,y1,z0],[x0,y0,z0],[x0,y0,z1],[x0,y1,z1]], color, layer);           /* left x0 */
+   quad([[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]], color, layer);           /* right x1 */
+ }
+ var foundH = state.foundation==="basement" ? 2.0 : state.foundation==="slab" ? 0.7 : 1.4;
+ if($("layerFoundation").checked){
+   box(-L/2-0.4, L/2+0.4, -W/2-0.4, W/2+0.4, 0, foundH, CONCRETE_COLOR, "foundation");
+ }
+ var wallBase = foundH, wallTop = foundH + H;
+ var wallColor = SIDING_COLORS[state.siding] || SIDING_COLORS.steel;
+ if($("layerWalls").checked){
+   box(-L/2, L/2, -W/2, W/2, wallBase, wallTop, wallColor, "walls");
+   /* Gable end triangles in wall color */
+   if(state.roof==="gable"){
+     var rise = (W/2)*(state.pitch/12);
+     quad([[-L/2,-W/2,wallTop],[-L/2,W/2,wallTop],[-L/2,0,wallTop+rise]], wallColor, "walls");
+     quad([[L/2,W/2,wallTop],[L/2,-W/2,wallTop],[L/2,0,wallTop+rise]], wallColor, "walls");
+   }
+ }
+ if($("layerRoof").checked){
+   var ov = 1.0, z = wallTop;
+   if(state.roof==="gable"){
+     var r = (W/2+ov)*(state.pitch/12);
+     quad([[-L/2-ov,-W/2-ov,z],[L/2+ov,-W/2-ov,z],[L/2+ov,0,z+r],[-L/2-ov,0,z+r]], ROOF_COLOR, "roof");
+     quad([[L/2+ov,W/2+ov,z],[-L/2-ov,W/2+ov,z],[-L/2-ov,0,z+r],[L/2+ov,0,z+r]], ROOF_COLOR, "roof");
+   } else if(state.roof==="hip"){
+     var hr = (Math.min(L,W)/2)*(state.pitch/12);
+     var ridgeHalf = Math.max(0, (L-W)/2);
+     var a=[-L/2-ov,-W/2-ov,z], b=[L/2+ov,-W/2-ov,z], c=[L/2+ov,W/2+ov,z], d=[-L/2-ov,W/2+ov,z];
+     var r1=[-ridgeHalf,0,z+hr], r2=[ridgeHalf,0,z+hr];
+     quad([a,b,r2,r1], ROOF_COLOR, "roof");
+     quad([c,d,r1,r2], ROOF_COLOR, "roof");
+     quad([b,c,r2], ROOF_COLOR, "roof");
+     quad([d,a,r1], ROOF_COLOR, "roof");
+   } else if(state.roof==="shed"){
+     var sr = W*(state.pitch/12);
+     quad([[-L/2-ov,-W/2-ov,z],[L/2+ov,-W/2-ov,z],[L/2+ov,W/2+ov,z+sr],[-L/2-ov,W/2+ov,z+sr]], ROOF_COLOR, "roof");
+     quad([[-L/2,-W/2,z],[-L/2,W/2,z+sr],[-L/2,W/2,z]], wallColor, "roof");
+     quad([[L/2,W/2,z+sr],[L/2,-W/2,z],[L/2,W/2,z]], wallColor, "roof");
+     quad([[L/2,-W/2,z],[-L/2,-W/2,z],[-L/2,-W/2,z]], wallColor, "roof");
+   } else { /* flat-ish */
+     var fr = Math.max(0.6, W*(state.pitch/12)*0.25);
+     box(-L/2-ov, L/2+ov, -W/2-ov, W/2+ov, z, z+fr, ROOF_COLOR, "roof");
+   }
+ }
+ if($("layerOpenings").checked && $("layerWalls").checked){
+   var dark = [28,36,46];
+   var eps = 0.06;
+   /* Overhead doors on front (y = -W/2) */
+   var oh = state.ohDoors;
+   for(var i=0;i<oh;i++){
+     var cx = oh===1 ? 0 : -L/2 + (i+0.5)*(L/oh);
+     var dw = Math.min(12, L/Math.max(oh,1)-3), dh = Math.min(12, H-1.5);
+     quad([[cx-dw/2,-W/2-eps,wallBase],[cx+dw/2,-W/2-eps,wallBase],[cx+dw/2,-W/2-eps,wallBase+dh],[cx-dw/2,-W/2-eps,wallBase+dh]], dark, "openings");
+   }
+   /* Exterior doors front, offset right */
+   for(var j=0;j<state.extDoors;j++){
+     var dx = L/2 - 4 - j*5;
+     if(oh>0 && Math.abs(dx) < L/2-6 && j===0) dx = -L/2 + 4;
+     quad([[dx-1.6,-W/2-eps,wallBase],[dx+1.6,-W/2-eps,wallBase],[dx+1.6,-W/2-eps,wallBase+6.8],[dx-1.6,-W/2-eps,wallBase+6.8]], [92,64,40], "openings");
+   }
+   /* Windows: front row + right side row, capped for legibility */
+   var winFront = Math.min(state.windows, 8);
+   for(var k=0;k<winFront;k++){
+     var wx = winFront===1 ? 0 : -L/2 + 5 + k*((L-10)/Math.max(1,winFront-1));
+     var wz = wallBase + H*0.55;
+     quad([[wx-1.5,-W/2-eps,wz-1.8],[wx+1.5,-W/2-eps,wz-1.8],[wx+1.5,-W/2-eps,wz+1.8],[wx-1.5,-W/2-eps,wz+1.8]], dark, "openings");
+   }
+   var winSide = Math.min(Math.max(0, state.windows-winFront), 6);
+   for(var m=0;m<winSide;m++){
+     var wy = winSide===1 ? 0 : -W/2 + 5 + m*((W-10)/Math.max(1,winSide-1));
+     var wz2 = wallBase + H*0.55;
+     quad([[L/2+eps,wy-1.5,wz2-1.8],[L/2+eps,wy+1.5,wz2-1.8],[L/2+eps,wy+1.5,wz2+1.8],[L/2+eps,wy-1.5,wz2+1.8]], dark, "openings");
+   }
+ }
+ return {faces:faces, totalH: wallTop + (state.roof==="gable"?(W/2)*(state.pitch/12):state.roof==="shed"?W*(state.pitch/12):state.roof==="hip"?(Math.min(L,W)/2)*(state.pitch/12):1)};
+}
+function project(pt, yaw, pitch){
+ var cy=Math.cos(yaw), sy=Math.sin(yaw), cp=Math.cos(pitch), sp=Math.sin(pitch);
+ var x=pt[0], y=pt[1], z=pt[2];
+ var x1 = x*cy - y*sy;
+ var y1 = x*sy + y*cy;
+ var y2 = y1*cp - z*sp;
+ var z2 = y1*sp + z*cp;
+ return {x:x1, y:z2, depth:y2};
+}
+function draw3d(){
+ var canvas = $("view3d");
+ var dpr = window.devicePixelRatio || 1;
+ var cw = canvas.clientWidth, ch = canvas.clientHeight;
+ if(canvas.width !== Math.round(cw*dpr) || canvas.height !== Math.round(ch*dpr)){
+   canvas.width = Math.round(cw*dpr); canvas.height = Math.round(ch*dpr);
+ }
+ var ctx = canvas.getContext("2d");
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.clearRect(0,0,cw,ch);
+ ctx.fillStyle = "#dfe9f2"; ctx.fillRect(0,0,cw,ch);
+
+ var built = buildFaces();
+ var L=state.length, W=state.width;
+ var span = Math.max(L,W,built.totalH*1.6) * 1.55;
+ var scale = Math.min(cw,ch) / span * 1.35;
+ var cx = cw/2, cy = ch*0.62;
+ function toScreen(pt){
+   var p = project(pt, view3d.yaw, view3d.pitch);
+   return {x: cx + p.x*scale, y: cy - p.y*scale, depth:p.depth};
+ }
+ /* Ground plane + grid (10 ft) */
+ var g = Math.ceil(Math.max(L,W)*0.95/10)*10;
+ var corners = [[-g,-g,0],[g,-g,0],[g,g,0],[-g,g,0]].map(toScreen);
+ ctx.beginPath();
+ corners.forEach(function(p,i){ if(i===0)ctx.moveTo(p.x,p.y); else ctx.lineTo(p.x,p.y); });
+ ctx.closePath(); ctx.fillStyle="#c9d8c4"; ctx.fill();
+ ctx.strokeStyle="rgba(90,120,90,.35)"; ctx.lineWidth=1;
+ for(var gx=-g; gx<=g; gx+=10){
+   var a=toScreen([gx,-g,0]), b=toScreen([gx,g,0]);
+   ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+   var c2=toScreen([-g,gx,0]), d2=toScreen([g,gx,0]);
+   ctx.beginPath(); ctx.moveTo(c2.x,c2.y); ctx.lineTo(d2.x,d2.y); ctx.stroke();
+ }
+ /* Faces sorted far -> near */
+ var rendered = built.faces.map(function(f){
+   var pts = f.pts.map(toScreen);
+   var depth = pts.reduce(function(s,p){return s+p.depth;},0)/pts.length;
+   /* Face normal from 3D points for simple diffuse shading */
+   var p0=f.pts[0], p1=f.pts[1], p2=f.pts[2];
+   var ux=p1[0]-p0[0], uy=p1[1]-p0[1], uz=p1[2]-p0[2];
+   var vx=p2[0]-p0[0], vy=p2[1]-p0[1], vz=p2[2]-p0[2];
+   var nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx;
+   var nl=Math.sqrt(nx*nx+ny*ny+nz*nz)||1;
+   var light = Math.abs((nx*-0.4 + ny*-0.5 + nz*0.85)/nl);
+   return {pts:pts, depth:depth, color:f.color, light:light};
+ });
+ rendered.sort(function(a,b){ return a.depth-b.depth; });
+ rendered.forEach(function(r){
+   ctx.beginPath();
+   r.pts.forEach(function(p,i){ if(i===0)ctx.moveTo(p.x,p.y); else ctx.lineTo(p.x,p.y); });
+   ctx.closePath();
+   ctx.fillStyle = shade(r.color, 0.62 + 0.5*r.light);
+   ctx.fill();
+   ctx.strokeStyle = "rgba(20,34,48,.35)"; ctx.lineWidth=1; ctx.stroke();
+ });
+ /* Dimension labels */
+ ctx.font = "700 13px -apple-system, Segoe UI, Roboto, sans-serif";
+ ctx.textAlign = "center";
+ function dimLabel(pA, pB, text){
+   var a=toScreen(pA), b=toScreen(pB);
+   ctx.strokeStyle="rgba(23,50,79,.75)"; ctx.lineWidth=1.4;
+   ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+   [a,b].forEach(function(p){ ctx.beginPath(); ctx.arc(p.x,p.y,2.6,0,Math.PI*2); ctx.fillStyle="#17324f"; ctx.fill(); });
+   var mx=(a.x+b.x)/2, my=(a.y+b.y)/2;
+   var w=ctx.measureText(text).width+12;
+   ctx.fillStyle="rgba(255,255,255,.92)";
+   ctx.beginPath();
+   if(ctx.roundRect) ctx.roundRect(mx-w/2,my-11,w,20,6); else ctx.rect(mx-w/2,my-11,w,20);
+   ctx.fill(); ctx.strokeStyle="rgba(23,50,79,.35)"; ctx.stroke();
+   ctx.fillStyle="#17324f"; ctx.fillText(text,mx,my+4);
+ }
+ dimLabel([-L/2,-W/2-3.2,0],[L/2,-W/2-3.2,0], fmt(L)+" ft");
+ dimLabel([L/2+3.2,-W/2,0],[L/2+3.2,W/2,0], fmt(W)+" ft");
+ dimLabel([-L/2-3.2,-W/2,0],[-L/2-3.2,-W/2,built.totalH], "~"+built.totalH.toFixed(0)+" ft tall");
+ ctx.fillStyle="rgba(23,50,79,.8)"; ctx.textAlign="left"; ctx.font="600 12px -apple-system, Segoe UI, Roboto, sans-serif";
+ ctx.fillText("Drag to rotate · "+TYPE_LABELS[state.type]+" "+fmt(L)+" x "+fmt(W)+" ft", 12, 20);
+}
+var rafId = null;
+function loop3d(){
+ if($("autoRotate").checked && !view3d.dragging) view3d.yaw += 0.006;
+ draw3d();
+ rafId = requestAnimationFrame(loop3d);
+}
+function init3d(){
+ var canvas = $("view3d");
+ canvas.addEventListener("pointerdown", function(e){
+   view3d.dragging=true; view3d.lastX=e.clientX; view3d.lastY=e.clientY;
+   canvas.setPointerCapture(e.pointerId);
+ });
+ canvas.addEventListener("pointermove", function(e){
+   if(!view3d.dragging) return;
+   view3d.yaw += (e.clientX-view3d.lastX)*0.008;
+   view3d.pitch = clamp(view3d.pitch + (e.clientY-view3d.lastY)*0.006, 0.08, 1.25);
+   view3d.lastX=e.clientX; view3d.lastY=e.clientY;
+ });
+ ["pointerup","pointercancel"].forEach(function(ev){
+   canvas.addEventListener(ev, function(){ view3d.dragging=false; });
+ });
+ $("btnResetView").addEventListener("click", function(){ view3d.yaw=-0.65; view3d.pitch=0.42; });
+ window.addEventListener("resize", draw3d);
+ if(!rafId) loop3d();
+}
+
+/* ---------- Blueprint viewer + measurement ---------- */
+var bp = {
+ img:null, imgW:0, imgH:0, scale:1, ox:0, oy:0,
+ mode:"pan", dragging:false, lastX:0, lastY:0, moved:false,
+ scalePts:[], measurePts:[], measurements:[], ftPerPx:null, fileName:""
+};
+function bpCanvasSize(){
+ var canvas = $("blueprintCanvas");
+ var dpr = window.devicePixelRatio || 1;
+ var cw = canvas.clientWidth, ch = canvas.clientHeight;
+ if(canvas.width !== Math.round(cw*dpr) || canvas.height !== Math.round(ch*dpr)){
+   canvas.width = Math.round(cw*dpr); canvas.height = Math.round(ch*dpr);
+ }
+ return {canvas:canvas, cw:cw, ch:ch, dpr:dpr};
+}
+function bpFit(){
+ if(!bp.img) { drawBlueprint(); return; }
+ var s = bpCanvasSize();
+ bp.scale = Math.min((s.cw-24)/bp.imgW, (s.ch-24)/bp.imgH);
+ bp.ox = (s.cw - bp.imgW*bp.scale)/2;
+ bp.oy = (s.ch - bp.imgH*bp.scale)/2;
+ drawBlueprint();
+}
+function bpToImage(clientX, clientY){
+ var rect = $("blueprintCanvas").getBoundingClientRect();
+ return {x:(clientX-rect.left-bp.ox)/bp.scale, y:(clientY-rect.top-bp.oy)/bp.scale,
+         sx:clientX-rect.left, sy:clientY-rect.top};
+}
+function drawBlueprint(){
+ var s = bpCanvasSize();
+ var ctx = s.canvas.getContext("2d");
+ ctx.setTransform(s.dpr,0,0,s.dpr,0,0);
+ ctx.clearRect(0,0,s.cw,s.ch);
+ ctx.fillStyle="#f7fafc"; ctx.fillRect(0,0,s.cw,s.ch);
+ if(!bp.img){
+   ctx.fillStyle="#5b6b7d"; ctx.textAlign="center";
+   ctx.font="600 15px -apple-system, Segoe UI, Roboto, sans-serif";
+   ctx.fillText("No blueprint loaded yet", s.cw/2, s.ch/2-10);
+   ctx.font="400 13px -apple-system, Segoe UI, Roboto, sans-serif";
+   ctx.fillText("Drop a PNG/JPG above — or just use the samples and 3D preview.", s.cw/2, s.ch/2+14);
+   return;
+ }
+ ctx.imageSmoothingEnabled = true;
+ ctx.drawImage(bp.img, bp.ox, bp.oy, bp.imgW*bp.scale, bp.imgH*bp.scale);
+ ctx.strokeStyle="rgba(23,50,79,.4)"; ctx.lineWidth=1;
+ ctx.strokeRect(bp.ox, bp.oy, bp.imgW*bp.scale, bp.imgH*bp.scale);
+ function pt(p){ return {x:bp.ox+p.x*bp.scale, y:bp.oy+p.y*bp.scale}; }
+ function drawPair(a,b,color,label){
+   var pa=pt(a), pb=pt(b);
+   ctx.strokeStyle=color; ctx.lineWidth=2.4;
+   ctx.beginPath(); ctx.moveTo(pa.x,pa.y); ctx.lineTo(pb.x,pb.y); ctx.stroke();
+   [pa,pb].forEach(function(p){
+     ctx.beginPath(); ctx.arc(p.x,p.y,5,0,Math.PI*2);
+     ctx.fillStyle=color; ctx.fill(); ctx.strokeStyle="#fff"; ctx.lineWidth=2; ctx.stroke();
+   });
+   if(label){
+     ctx.font="700 13px -apple-system, Segoe UI, Roboto, sans-serif"; ctx.textAlign="center";
+     var mx=(pa.x+pb.x)/2, my=(pa.y+pb.y)/2-10;
+     var w=ctx.measureText(label).width+12;
+     ctx.fillStyle="rgba(255,255,255,.94)";
+     ctx.beginPath();
+     if(ctx.roundRect) ctx.roundRect(mx-w/2,my-13,w,20,6); else ctx.rect(mx-w/2,my-13,w,20);
+     ctx.fill(); ctx.fillStyle="#17324f"; ctx.fillText(label,mx,my+2);
+   }
+ }
+ bp.measurements.forEach(function(m){ drawPair(m.a,m.b,"#1d7a4f",m.label); });
+ if(bp.scalePts.length===2) drawPair(bp.scalePts[0],bp.scalePts[1],"#d98a1f","scale");
+ else if(bp.scalePts.length===1) drawPair(bp.scalePts[0],bp.scalePts[0],"#d98a1f","");
+ if(bp.measurePts.length===1) drawPair(bp.measurePts[0],bp.measurePts[0],"#1d7a4f","");
+}
+function bpStatus(){
+ var el = $("scaleStatus");
+ if(!bp.img){ el.textContent = "No blueprint loaded"; return; }
+ el.textContent = bp.fileName + " · " + bp.imgW + "x" + bp.imgH + " px · zoom " + Math.round(bp.scale*100) + "%" +
+   (bp.ftPerPx ? " · scale set (" + bp.ftPerPx.toFixed(4) + " ft/px)" : " · scale not set");
+}
+function renderMeasurements(){
+ var ol = $("measureList"); ol.innerHTML = "";
+ bp.measurements.forEach(function(m){
+   var li=document.createElement("li"); li.textContent = m.label + (m.note?" — "+m.note:"");
+   ol.appendChild(li);
+ });
+}
+function setBpMode(mode){
+ bp.mode = mode;
+ $("modePan").classList.toggle("on", mode==="pan");
+ $("modeScale").classList.toggle("on", mode==="scale");
+ $("modeMeasure").classList.toggle("on", mode==="measure");
+ $("blueprintCanvas").style.cursor = mode==="pan" ? "grab" : "crosshair";
+ $("measureHint").innerHTML = mode==="pan" ? "Pan mode: drag to move, mouse wheel to zoom." :
+   mode==="scale" ? "<b>Set scale:</b> click both ends of a dimension you know, enter its length in feet, then hit <b>Apply scale</b>." :
+   "<b>Measure:</b> click two points. " + (bp.ftPerPx ? "Distance uses your calibrated scale." : "No scale set yet — you will get pixels until you calibrate.");
+}
+function handleBpFile(file){
+ if(!file) return;
+ var name = file.name || "blueprint";
+ var isPdf = /pdf$/i.test(file.type) || /\.pdf$/i.test(name);
+ if(isPdf){
+   var note = $("pdfNote");
+   note.style.display = "block";
+   note.innerHTML = "<b>" + esc(name) + " received.</b> PDF rendering is on the roadmap — this MVP has no external libraries, so it cannot render PDF pages yet. " +
+     "For now, export/screenshot the sheet as a PNG or JPG and drop that in; measuring works the same. Your budget, 3D preview, and checklist are unaffected.";
+   toast("PDF accepted — upload an image export to measure (PDF rendering is roadmap).");
+   return;
+ }
+ if(!/^image\//.test(file.type)){
+   toast("That file type is not supported — use PNG/JPG (PDF is accepted with a roadmap note).");
+   return;
+ }
+ $("pdfNote").style.display = "none";
+ var reader = new FileReader();
+ reader.onload = function(){
+   var img = new Image();
+   img.onload = function(){
+     bp.img = img; bp.imgW = img.naturalWidth; bp.imgH = img.naturalHeight;
+     bp.fileName = name; bp.scalePts=[]; bp.measurePts=[]; bp.measurements=[]; bp.ftPerPx=null;
+     renderMeasurements(); bpFit(); bpStatus(); setBpMode("scale");
+     toast("Blueprint loaded. Set the scale from a known dimension.");
+   };
+   img.onerror = function(){ toast("Could not read that image."); };
+   img.src = reader.result;
+ };
+ reader.readAsDataURL(file);
+}
+function initBlueprint(){
+ var canvas = $("blueprintCanvas");
+ var drop = $("dropZone");
+ $("btnPickFile").addEventListener("click", function(){ $("fileInput").click(); });
+ $("fileInput").addEventListener("change", function(e){ handleBpFile(e.target.files[0]); e.target.value=""; });
+ ["dragenter","dragover"].forEach(function(ev){
+   drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add("over"); });
+ });
+ ["dragleave","drop"].forEach(function(ev){
+   drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove("over"); });
+ });
+ drop.addEventListener("drop", function(e){
+   var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+   handleBpFile(f);
+ });
+ $("modePan").addEventListener("click", function(){ setBpMode("pan"); });
+ $("modeScale").addEventListener("click", function(){ setBpMode("scale"); });
+ $("modeMeasure").addEventListener("click", function(){ setBpMode("measure"); });
+ function zoomBy(factor, cx, cy){
+   if(!bp.img) return;
+   var s = bpCanvasSize();
+   cx = (cx==null? s.cw/2 : cx); cy = (cy==null? s.ch/2 : cy);
+   var ix = (cx-bp.ox)/bp.scale, iy=(cy-bp.oy)/bp.scale;
+   bp.scale = clamp(bp.scale*factor, 0.02, 12);
+   bp.ox = cx - ix*bp.scale; bp.oy = cy - iy*bp.scale;
+   drawBlueprint(); bpStatus();
+ }
+ $("zoomIn").addEventListener("click", function(){ zoomBy(1.25); });
+ $("zoomOut").addEventListener("click", function(){ zoomBy(0.8); });
+ $("zoomFit").addEventListener("click", function(){ bpFit(); bpStatus(); });
+ canvas.addEventListener("wheel", function(e){
+   e.preventDefault();
+   var rect = canvas.getBoundingClientRect();
+   zoomBy(e.deltaY<0 ? 1.12 : 0.89, e.clientX-rect.left, e.clientY-rect.top);
+ }, {passive:false});
+ canvas.addEventListener("pointerdown", function(e){
+   bp.dragging=true; bp.moved=false; bp.lastX=e.clientX; bp.lastY=e.clientY;
+   canvas.setPointerCapture(e.pointerId);
+ });
+ canvas.addEventListener("pointermove", function(e){
+   if(!bp.dragging) return;
+   var dx=e.clientX-bp.lastX, dy=e.clientY-bp.lastY;
+   if(Math.abs(dx)+Math.abs(dy)>3) bp.moved=true;
+   if(bp.mode==="pan" && bp.img){ bp.ox+=dx; bp.oy+=dy; drawBlueprint(); }
+   bp.lastX=e.clientX; bp.lastY=e.clientY;
+ });
+ canvas.addEventListener("pointerup", function(e){
+   var wasDrag = bp.moved;
+   bp.dragging=false;
+   if(wasDrag || bp.mode==="pan") return;
+   if(!bp.img){ toast("Load a blueprint image first."); return; }
+   var p = bpToImage(e.clientX, e.clientY);
+   if(p.x<0||p.y<0||p.x>bp.imgW||p.y>bp.imgH){ toast("Click on the blueprint image itself."); return; }
+   if(bp.mode==="scale"){
+     if(bp.scalePts.length>=2) bp.scalePts=[];
+     bp.scalePts.push({x:p.x,y:p.y});
+     if(bp.scalePts.length===2) toast("Scale points set — enter the known distance and hit Apply scale.");
+   } else if(bp.mode==="measure"){
+     bp.measurePts.push({x:p.x,y:p.y});
+     if(bp.measurePts.length===2){
+       var a=bp.measurePts[0], b=bp.measurePts[1];
+       var px=Math.sqrt(Math.pow(b.x-a.x,2)+Math.pow(b.y-a.y,2));
+       var label, note="";
+       if(bp.ftPerPx){
+         var ft=px*bp.ftPerPx;
+         var whole=Math.floor(ft), inches=Math.round((ft-whole)*12);
+         if(inches===12){ whole+=1; inches=0; }
+         label = ft.toFixed(2)+" ft ("+whole+"' "+inches+"\")";
+       } else { label = Math.round(px)+" px"; note="no scale set"; }
+       bp.measurements.push({a:a,b:b,label:label,note:note});
+       bp.measurePts=[];
+       renderMeasurements();
+     }
+   }
+   drawBlueprint();
+ });
+ $("btnApplyScale").addEventListener("click", function(){
+   if(bp.scalePts.length!==2){ toast("Click two scale points first (Set scale mode)."); setBpMode("scale"); return; }
+   var feet = num($("scaleFeet").value, 0);
+   if(!(feet>0)){ toast("Enter the known distance in feet."); return; }
+   var a=bp.scalePts[0], b=bp.scalePts[1];
+   var px=Math.sqrt(Math.pow(b.x-a.x,2)+Math.pow(b.y-a.y,2));
+   if(px<2){ toast("Scale points are too close together."); return; }
+   bp.ftPerPx = feet/px;
+   bpStatus(); drawBlueprint(); setBpMode("measure");
+   toast("Scale set: "+feet+" ft over "+Math.round(px)+" px. Now click pairs of points to measure.");
+ });
+ $("btnClearMeasure").addEventListener("click", function(){
+   bp.measurements=[]; bp.measurePts=[]; bp.scalePts=[];
+   renderMeasurements(); drawBlueprint();
+   toast("Measurements cleared (scale kept).");
+ });
+ window.addEventListener("resize", function(){ drawBlueprint(); });
+ drawBlueprint(); bpStatus();
+}
+
+/* ---------- Init ---------- */
+function init(){
+ var restored = loadLocal(); /* first open: pole barn sample; later: single-project autosave */
+ writeInputs();
+ buildPriceInputs();
+ FIELD_MAP.forEach(function(f){
+   $(f[0]).addEventListener("input", recalc);
+   $(f[0]).addEventListener("change", recalc);
+ });
+ $("samplePole").addEventListener("click", function(){ loadSample(SAMPLE_POLE, "40x60 pole barn sample"); });
+ $("sampleHouse").addEventListener("click", function(){ loadSample(SAMPLE_HOUSE, "3-bed house sample"); });
+ $("btnResetPrices").addEventListener("click", function(){
+   prices = JSON.parse(JSON.stringify(DEFAULT_PRICES));
+   buildPriceInputs(); recalc(); toast("Unit prices reset to demo defaults (estimates — localize).");
+ });
+ $("btnCopy").addEventListener("click", copySummary);
+ $("btnCopyTop").addEventListener("click", copySummary);
+ $("btnPrint").addEventListener("click", function(){ window.print(); });
+ $("btnPrintTop").addEventListener("click", function(){ window.print(); });
+ $("btnUncheck").addEventListener("click", function(){ checkedState={}; renderChecklist(); });
+ document.querySelectorAll("[data-pro]").forEach(function(el){
+   el.addEventListener("click", function(){ openUpgrade(el.getAttribute("data-pro")); });
+ });
+ $("btnCloseModal").addEventListener("click", closeUpgrade);
+ $("btnUpgradeDemo").addEventListener("click", function(){
+   closeUpgrade(); toast("Demo only — no payment taken. This is where checkout would go.");
+ });
+ $("upgradeModal").addEventListener("click", function(e){ if(e.target===this) closeUpgrade(); });
+ document.addEventListener("keydown", function(e){ if(e.key==="Escape") closeUpgrade(); });
+ document.querySelectorAll("[data-goto]").forEach(function(el){
+   el.addEventListener("click", function(){
+     var t=$(el.getAttribute("data-goto"));
+     if(t) t.scrollIntoView({behavior:"smooth", block:"start"});
+   });
+ });
+ recalc();
+ init3d();
+ initBlueprint();
+ if(restored) toast("Restored your autosaved project. Samples are at the top of the Project card.");
+}
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
